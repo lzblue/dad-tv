@@ -98,13 +98,17 @@ public class HomeActivity extends BaseGridActivity {
             tiles.add(new TileAdapter.Tile(cat.name, sub, cat.color, () -> openCategory(ci)));
         }
 
-        // 3. 马来西亚新闻
+        // 3. 家庭回忆（U 盘）
+        tiles.add(new TileAdapter.Tile("家庭回忆", "全家的旅行照片和影片", 0xFFAD5A2E,
+                () -> MemoriesActivity.start(this)));
+
+        // 4. 马来西亚新闻
         TileAdapter.Tile news = new TileAdapter.Tile("📺 " + cfg.newsLabel,
                 "长按 OK 可以换成别的 App", 0xFF1565C0, this::openNews);
         news.onLongClick = () -> AppsActivity.startPicker(this);
         tiles.add(news);
 
-        // 4. 全部应用（也从这里进设置）
+        // 5. 全部应用（也从这里进设置）
         tiles.add(new TileAdapter.Tile("全部应用", "设置也在里面", 0xFF455A64,
                 () -> startActivity(new Intent(this, AppsActivity.class))));
 
