@@ -25,9 +25,10 @@ jobs:
       - name: Restore signing key from secrets
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "::error::缺少 KEYSTORE_B64 secret（Settings → Secrets and variables → Actions）"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::缺少 KEYSTORE_B64 或 KEYSTORE_PASSWORD secret（Settings → Secrets and variables → Actions）"
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > app/dadtv.jks
