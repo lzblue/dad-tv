@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "title": "爸爸的频道",
+  "news_app": {
+    "label": "马来西亚新闻",
+    "package": "",
+    "match": [
+      "malaysia"
+    ]
+  },
+  "categories": [
+    {
+      "name": "慧律法师",
+      "subtitle": "幽默开示，越听越欢喜",
+      "color": "#8D5524",
+      "shows": [
+        {
+          "type": "search",
+          "title": "慧律法师 开示精选",
+          "query": "慧律法師 開示",
+          "must": [
+            "慧律"
+          ],
+          "min_minutes": 8
+        },
+        {
+          "type": "search",
+          "title": "慧律法师 幽默开示",
+          "query": "慧律法師 幽默 開示",
+          "must": [
+            "慧律"
+          ],
+          "min_minutes": 5
+        },
+        {
+          "type": "search",
+          "title": "慧律法师 讲金刚经",
+          "query": "慧律法師 金剛經",
+          "must": [
+            "慧律"
+          ],
+          "min_minutes": 20
+        },
+        {
+          "type": "search",
+          "title": "慧律法师 讲六祖坛经",
+          "query": "慧律法師 六祖壇經",
+          "must": [
+            "慧律"
+          ],
+          "min_minutes": 20
+        },
+        {
+          "type": "search",
+          "title": "慧律法师 讲阿弥陀经",
+          "query": "慧律法師 阿彌陀經",
+          "must": [
+            "慧律"
+          ],
+          "min_minutes": 20
+        }
+      ]
+    },
+    {
+      "name": "其他法师开示",
+      "subtitle": "星云、圣严、证严、海涛",
+      "color": "#6D4C41",
+      "shows": [
+        {
+          "type": "search",
+          "title": "星云大师《星云说喻》",
+          "note": "小故事讲大道理",
+          "query": "星雲說喻",
+          "must": [
+            "星云"
+          ],
+          "min_minutes": 3
+        },
+        {
+          "type": "search",
+          "title": "圣严法师《大法鼓》",
+          "note": "生活问题，平实解答",
+          "query": "聖嚴法師 大法鼓",
+          "must": [
+            "大法鼓"
+          ],
+          "min_minutes": 5
+        },
+        {
+          "type": "search",
+          "title": "证严上人《静思晨语》",
+          "note": "慈济 每日开示",
+          "query": "靜思晨語",
+          "must": [
+            "静思晨语"
+          ],
+          "min_minutes": 10
+        },
+        {
+          "type": "search",
+          "title": "海涛法师 开示",
+          "note": "生动有趣",
+          "query": "海濤法師 開示",
+          "must": [
+            "海涛"
+          ],
+          "min_minutes": 8
+        }
+      ]
+    },
+    {
+      "name": "善法故事",
+      "subtitle": "真人真事、因果、孝道",
+      "color": "#2E5E4E",
+      "shows": [
+        {
+          "type": "search",
+          "title": "大爱剧场",
+          "note": "真人真事改编",
+          "query": "大愛劇場 完整版",
+          "must": [
+            "大爱"
+          ],
+          "min_minutes": 20
+        },
+        {
+          "type": "search",
+          "title": "了凡四训",
+          "note": "改命的真实故事",
+          "query": "了凡四訓 完整版",
+          "must": [
+            "了凡"
+          ],
+          "min_minutes": 20
+        },
+        {
+          "type": "search",
+          "title": "人间菩提",
+          "note": "证严上人 短开示",
+          "query": "人間菩提 證嚴上人",
+          "must": [
+            "人间菩提"
+          ],
+          "min_minutes": 3
+        }
+      ]
+    },
+    {
+      "name": "经典好剧",
+      "subtitle": "包青天、白娘子、钟馗、聊斋……",
+      "color": "#7B1F1F",
+      "shows": [
+        {
+          "type": "series",
+          "title": "包青天（1993 金超群）",
+          "note": "按集数排好",
+          "query": "包青天 1993 金超群 第集",
+          "must": [
+            "包青天"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "新白娘子传奇（1992 赵雅芝）",
+          "note": "按集数排好",
+          "query": "新白娘子傳奇 趙雅芝 第集",
+          "must": [
+            "白娘子"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "天师钟馗（1994 金超群）",
+          "note": "按集数排好",
+          "query": "天師鍾馗 金超群 第集",
+          "must": [
+            "钟馗"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "search",
+          "title": "聊斋",
+          "note": "各版本都有，挑喜欢的看",
+          "query": "聊齋 電視劇 完整版",
+          "must": [
+            "聊斋"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "神医喜来乐（李保田）",
+          "note": "按集数排好",
+          "query": "神醫喜來樂 第集",
+          "must": [
+            "喜来乐"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "西游记（1986）",
+          "note": "按集数排好",
+          "query": "西遊記 1986 六小齡童 第集",
+          "must": [
+            "西游记"
+          ],
+          "min_minutes": 15
+        }
+      ]
+    }
+  ]
+}

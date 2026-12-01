@@ -1,0 +1,92 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bonteh.dadtv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.bonteh.dadtv'
+        minSdk 23
+        targetSdk 34
+        // 每次 GitHub 自动编译会用 run number 当版本号，方便覆盖安装
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+
+        // 节目单：直接读 GitHub 上的 web/dadtv/channels.json（也可在 App 的“设置”里改）
+        buildConfigField 'String', 'DEFAULT_CONFIG_URL', '"https://raw.githubusercontent.com/lzblue/dad-tv/main/web/dadtv/channels.json"'
+        // 自动更新：每次编译都会在最新 Release 里附上 version.json
+        buildConfigField 'String', 'UPDATE_URL', '"https://github.com/lzblue/dad-tv/releases/latest/download/version.json"'
+    }
+
+    // 签名钥匙不放在代码里：GitHub Actions 会从 Secrets 还原成 app/dadtv.jks
+    def ksFile = file('dadtv.jks')
+    def ksPass = System.getenv('KEYSTORE_PASSWORD')
+    signingConfigs {
+        release {
+            if (ksFile.exists() && ksPass) {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'dadtv'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // 内置的节目单 = web/dadtv/channels.json（同一份档案）
+    sourceSets {
+        main {
+            assets.srcDir '../web'
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                         'META-INF/*.kotlin_module', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+
+    // YouTube 解析（NewPipe 同款，不需要 Google 服务）
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+    // 播放器（与 NewPipe 相同版本）
+    def exo = '2.19.1'
+    implementation "com.google.android.exoplayer:exoplayer-core:$exo"
+    implementation "com.google.android.exoplayer:exoplayer-dash:$exo"
+    implementation "com.google.android.exoplayer:exoplayer-hls:$exo"
+    implementation "com.google.android.exoplayer:exoplayer-ui:$exo"
+
+    implementation 'androidx.annotation:annotation:1.8.2'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+}

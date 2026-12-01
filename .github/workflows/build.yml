@@ -1,0 +1,85 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+    # 只改节目单或说明文件，不用重新编译（App 会自己去拿新的节目单）
+    paths-ignore:
+      - 'web/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore signing key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::缺少 KEYSTORE_B64 secret（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > app/dadtv.jks
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: Check APK is signed with our key
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $APKSIGNER verify --print-certs app/build/outputs/apk/release/app-release.apk | grep "CN=Dad TV"
+
+      - name: Prepare release files
+        run: |
+          V=1.0.${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk DadTV.apk
+          EXT=$(grep -o 'NewPipeExtractor:v[0-9.]*' app/build.gradle | cut -d: -f2)
+          cat > version.json <<JSON
+          {
+            "versionCode": ${{ github.run_number }},
+            "versionName": "$V",
+            "extractor": "$EXT",
+            "apk": "https://github.com/${{ github.repository }}/releases/download/v$V/DadTV.apk"
+          }
+          JSON
+          cat version.json
+          echo "V=$V" >> $GITHUB_ENV
+          echo "EXT=$EXT" >> $GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DadTV-apk
+          path: DadTV.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          name: DadTV ${{ env.V }}
+          body: "YouTube 解析库：NewPipeExtractor ${{ env.EXT }}"
+          files: |
+            DadTV.apk
+            version.json
+          make_latest: true

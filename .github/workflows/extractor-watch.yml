@@ -1,0 +1,45 @@
+name: Watch YouTube library (NewPipeExtractor)
+
+# 每天检查一次 NewPipeExtractor 有没有新版本（YouTube 改版时他们会很快修好）。
+# 有的话：更新 build.gradle → 自动编译 → 发布新 Release → 盒子上的 App 自己提示更新。
+on:
+  schedule:
+    - cron: '17 1 * * *'   # 每天 09:17（新加坡时间）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare versions
+        id: cmp
+        run: |
+          CUR=$(grep -o 'NewPipeExtractor:v[0-9.]*' app/build.gradle | cut -d: -f2)
+          LATEST=$(git ls-remote --tags --refs https://github.com/TeamNewPipe/NewPipeExtractor.git \
+                   | awk -F/ '{print $3}' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          echo "current=$CUR latest=$LATEST"
+          echo "cur=$CUR" >> $GITHUB_OUTPUT
+          echo "latest=$LATEST" >> $GITHUB_OUTPUT
+          if [ -n "$LATEST" ] && [ "$LATEST" != "$CUR" ] && \
+             [ "$(printf '%s\n%s\n' "$CUR" "$LATEST" | sort -V | tail -1)" = "$LATEST" ]; then
+            echo "update=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Bump, commit and build
+        if: steps.cmp.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed -i "s/NewPipeExtractor:${{ steps.cmp.outputs.cur }}/NewPipeExtractor:${{ steps.cmp.outputs.latest }}/" app/build.gradle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "自动更新 NewPipeExtractor 到 ${{ steps.cmp.outputs.latest }}"
+          git push
+          # 用 GITHUB_TOKEN 推送不会自动触发编译，所以手动叫一次
+          gh workflow run build.yml --ref main
