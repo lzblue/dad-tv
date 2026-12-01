@@ -147,7 +147,7 @@
     },
     {
       "name": "经典好剧",
-      "subtitle": "包青天、白娘子、钟馗、聊斋……",
+      "subtitle": "包青天、刘罗锅、白娘子、聊斋……",
       "color": "#7B1F1F",
       "shows": [
         {
@@ -157,6 +157,26 @@
           "query": "包青天 1993 金超群 第集",
           "must": [
             "包青天"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "七侠五义",
+          "note": "包公身边的侠客，按集数排好",
+          "query": "七俠五義 電視劇 第集",
+          "must": [
+            "五义"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "宰相刘罗锅（李保田）",
+          "note": "正直又幽默，按集数排好",
+          "query": "宰相劉羅鍋 李保田 第集",
+          "must": [
+            "宰相"
           ],
           "min_minutes": 15
         },
@@ -207,6 +227,33 @@
           "query": "西遊記 1986 六小齡童 第集",
           "must": [
             "西游记"
+          ],
+          "min_minutes": 15
+        }
+      ]
+    },
+    {
+      "name": "高僧故事",
+      "subtitle": "历代祖师的修行故事",
+      "color": "#5D4037",
+      "shows": [
+        {
+          "type": "search",
+          "title": "高僧传（大爱歌仔戏）",
+          "note": "历代高僧的一生",
+          "query": "大愛 高僧傳 歌仔戲",
+          "must": [
+            "高僧传"
+          ],
+          "min_minutes": 15
+        },
+        {
+          "type": "series",
+          "title": "六祖慧能传",
+          "note": "禅宗六祖的一生，按集数排好",
+          "query": "六祖慧能傳 第集",
+          "must": [
+            "慧能"
           ],
           "min_minutes": 15
         }
