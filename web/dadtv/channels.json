@@ -114,10 +114,10 @@
       "color": "#2E5E4E",
       "shows": [
         {
-          "type": "search",
+          "type": "playlists",
           "title": "大爱剧场",
-          "note": "真人真事改编",
-          "query": "大愛劇場 完整版",
+          "note": "一部一部剧，点进去看全集",
+          "query": "大愛劇場",
           "must": [
             "大爱"
           ],
@@ -238,10 +238,10 @@
       "color": "#5D4037",
       "shows": [
         {
-          "type": "search",
+          "type": "playlists",
           "title": "高僧传（大爱歌仔戏）",
-          "note": "历代高僧的一生",
-          "query": "大愛 高僧傳 歌仔戲",
+          "note": "每位高僧一个故事",
+          "query": "大愛 高僧傳",
           "must": [
             "高僧传"
           ],

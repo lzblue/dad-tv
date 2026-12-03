@@ -36,6 +36,12 @@ public class EpisodesActivity extends BaseGridActivity {
                 .putExtra("cat", catIndex).putExtra("show", showIndex));
     }
 
+    /** 直接打开某个播放清单（从“playlists”类型的节目点进来）。 */
+    public static void startPlaylist(Activity a, String title, String url) {
+        a.startActivity(new Intent(a, EpisodesActivity.class)
+                .putExtra("pl_title", title).putExtra("pl_url", url));
+    }
+
     @Override
     protected int columns() {
         return 4;
@@ -44,22 +50,75 @@ public class EpisodesActivity extends BaseGridActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Config cfg = Config.get(this);
-        int ci = getIntent().getIntExtra("cat", 0);
-        int si = getIntent().getIntExtra("show", 0);
-        if (ci >= cfg.categories.size() || si >= cfg.categories.get(ci).shows.size()) {
-            finish();
+        String plUrl = getIntent().getStringExtra("pl_url");
+        if (plUrl != null) {
+            show = new Config.Show();
+            show.type = "playlist";
+            show.url = plUrl;
+            show.title = getIntent().getStringExtra("pl_title");
+            show.query = show.title;
+        } else {
+            Config cfg = Config.get(this);
+            int ci = getIntent().getIntExtra("cat", 0);
+            int si = getIntent().getIntExtra("show", 0);
+            if (ci >= cfg.categories.size() || si >= cfg.categories.get(ci).shows.size()) {
+                finish();
+                return;
+            }
+            show = cfg.categories.get(ci).shows.get(si);
+        }
+        titleView.setText(show.title);
+        if ("playlists".equals(show.type)) {
+            loadPlaylists();
             return;
         }
-        show = cfg.categories.get(ci).shows.get(si);
-        titleView.setText(show.title);
         adapter.setFocusListener(this::onTileFocused);
         load();
+    }
+
+    /** “playlists” 类型：先列出一部部剧（每个播放清单一格）。 */
+    private void loadPlaylists() {
+        showStatus("正在找节目，请稍等……");
+        VideoLister l = new VideoLister(show);
+        App.IO.execute(() -> {
+            try {
+                List<VideoLister.PlaylistRef> lists = l.searchPlaylists(show.query, 3);
+                ui.post(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    List<TileAdapter.Tile> tiles = new ArrayList<>();
+                    for (VideoLister.PlaylistRef r : lists) {
+                        if (r.count >= 0 && r.count < 2) {
+                            continue;
+                        }
+                        String sub = r.count > 0 ? r.count + " 集" : "";
+                        TileAdapter.Tile t = new TileAdapter.Tile(r.title, sub, 0xFF3E2A1C,
+                                () -> startPlaylist(this, r.title, r.url));
+                        t.imageUrl = r.thumb;
+                        t.heightDp = 210;
+                        tiles.add(t);
+                    }
+                    if (tiles.isEmpty()) {
+                        showStatus("暂时找不到节目。请检查网络，或稍后再试。");
+                        return;
+                    }
+                    showStatus(null);
+                    adapter.setTiles(tiles);
+                    focusPosition(lastFocus >= 0 ? lastFocus : 0);
+                });
+            } catch (Exception e) {
+                ui.post(() -> showStatus("载入失败（" + shortMsg(e) + "）。按返回键，稍后再试。"));
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (show != null && "playlists".equals(show.type)) {
+            return;
+        }
         if (!items.isEmpty()) {
             refreshTiles(); // 更新“上次看到这里”
             focusPosition(lastFocus >= 0 ? lastFocus : lastWatchedIndex());
@@ -75,7 +134,8 @@ public class EpisodesActivity extends BaseGridActivity {
             focusPosition(lastWatchedIndex());
             return;
         }
-        showStatus("正在载入，请稍等……");
+        showStatus("series".equals(show.type)
+                ? "正在整理全部集数，第一次会比较久（约半分钟）……" : "正在载入，请稍等……");
         lister = new VideoLister(show);
         App.IO.execute(() -> {
             try {
