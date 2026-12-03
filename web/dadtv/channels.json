@@ -168,7 +168,14 @@
           "must": [
             "五义"
           ],
-          "min_minutes": 15
+          "min_minutes": 15,
+          "exclude": [
+            "单田芳",
+            "田连元",
+            "袁阔成",
+            "评书",
+            "相声"
+          ]
         },
         {
           "type": "series",

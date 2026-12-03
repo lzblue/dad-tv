@@ -32,6 +32,7 @@ public final class Config {
         public String query;     // search / series 用
         public String url;       // playlist / channel / video 用
         public List<String> must = new ArrayList<>(); // series：标题必须包含这些字
+        public List<String> exclude = new ArrayList<>(); // 标题有这些字就不要
         public int minMinutes;   // 太短的影片（短视频）不要
         public String note;
 
@@ -158,6 +159,7 @@ public final class Config {
                         s.query = js.optString("query", s.title);
                         s.url = js.has("url") ? js.optString("url") : null;
                         s.must = strings(js.optJSONArray("must"));
+                        s.exclude = strings(js.optJSONArray("exclude"));
                         s.minMinutes = js.optInt("min_minutes", 0);
                         s.note = js.optString("note", "");
                         cat.shows.add(s);

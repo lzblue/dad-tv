@@ -54,6 +54,12 @@ public final class VideoLister {
         public String uploader;
     }
 
+    /** 连续剧 / 剧集清单：标题有这些字的不是电视剧（评书、相声、解说、剪辑……）。 */
+    private static final String[] SERIES_EXCLUDE = {
+            "评书", "相声", "有声", "听书", "小说", "广播剧", "解说", "速看", "一口气",
+            "说书", "讲古", "电台", "朗读", "音频", "合集剪辑", "reaction"
+    };
+
     private static final int SERIES_MAX_PAGES = 8;
     private static final int PLAYLIST_MAX_PAGES = 20;
 
@@ -154,15 +160,16 @@ public final class VideoLister {
      * 3) 从标题认出“第 N 集”，去重后按集数排好。
      */
     private List<VideoItem> loadSeries() throws Exception {
-        Map<Integer, VideoItem> byEpisode = new LinkedHashMap<>();
+        List<VideoItem> pool = new ArrayList<>(); // 全部候选（网址已去重）
         List<VideoItem> unnumberedFromBest = null;
+        boolean anyNumbered = false;
 
-        // 1. 播放清单
+        // 1. 播放清单（集数多的优先，通常顺序也最接近播出顺序）
         List<PlaylistRef> lists = searchPlaylists(baseQuery() + " 全集", 3);
-        Collections.sort(lists, (a, b) -> Long.compare(b.count, a.count)); // 集数多的优先
+        Collections.sort(lists, (a, b) -> Long.compare(b.count, a.count));
         int used = 0;
         for (PlaylistRef pl : lists) {
-            if (used >= 3 || pl.count < 5) {
+            if (used >= 4 || pl.count < 5) {
                 continue;
             }
             List<VideoItem> vids;
@@ -177,44 +184,89 @@ public final class VideoLister {
                 v.episode = episodeNumber(v.title);
                 if (v.episode > 0) {
                     numbered++;
-                    if (!byEpisode.containsKey(v.episode)) {
-                        byEpisode.put(v.episode, v);
-                    }
                 }
             }
+            anyNumbered |= numbered > 0;
             if (unnumberedFromBest == null && numbered * 10 < vids.size() * 3 && vids.size() >= 5) {
-                // 这个清单的标题大多没有集数：直接用清单原本的顺序
                 unnumberedFromBest = vids;
             }
+            pool.addAll(vids);
         }
-        if (byEpisode.isEmpty() && unnumberedFromBest != null) {
+        if (!anyNumbered && unnumberedFromBest != null) {
             finished = true;
-            return unnumberedFromBest;
+            return unnumberedFromBest; // 清单标题没有集数：照清单原本的顺序
         }
 
-        // 2. 一般搜索补缺集
+        // 2. 一般搜索补缺
         searchHandler = yt.getSearchQHFactory().fromQuery(show.query,
                 Collections.singletonList(YoutubeSearchQueryHandlerFactory.VIDEOS), "");
         SearchInfo info = SearchInfo.getInfo(yt, searchHandler);
         nextPage = info.hasNextPage() ? info.getNextPage() : null;
-        List<VideoItem> all = convert(info.getRelatedItems());
-        int pages = byEpisode.isEmpty() ? SERIES_MAX_PAGES : 3;
+        List<VideoItem> searched = convert(info.getRelatedItems());
+        int pages = pool.isEmpty() ? SERIES_MAX_PAGES : 4;
         for (int i = 1; i < pages && hasMore(); i++) {
-            all.addAll(loadMore());
+            searched.addAll(loadMore());
         }
         finished = true;
-        for (VideoItem v : all) {
+        for (VideoItem v : searched) {
             v.episode = episodeNumber(v.title);
-            if (v.episode > 0 && !byEpisode.containsKey(v.episode)) {
-                byEpisode.put(v.episode, v);
+        }
+        pool.addAll(searched);
+
+        // 3. 分单元（例如 包青天 的“铡美案”“秋娘”），每个单元里再按集数去重、排序。
+        //    以前只看集数，会把不同单元的“第 1 集”当成重复删掉。
+        Map<String, Map<Integer, VideoItem>> units = new LinkedHashMap<>();
+        for (VideoItem v : pool) {
+            if (v.episode <= 0) {
+                continue;
+            }
+            String unit = unitOf(v.title);
+            Map<Integer, VideoItem> eps = units.get(unit);
+            if (eps == null) {
+                eps = new LinkedHashMap<>();
+                units.put(unit, eps);
+            }
+            if (!eps.containsKey(v.episode)) {
+                eps.put(v.episode, v);
             }
         }
-        if (byEpisode.isEmpty()) {
-            return all;
+        if (units.isEmpty()) {
+            return pool;
         }
-        List<VideoItem> out = new ArrayList<>(byEpisode.values());
-        Collections.sort(out, (a, b) -> Integer.compare(a.episode, b.episode));
+        List<VideoItem> out = new ArrayList<>();
+        for (Map<Integer, VideoItem> eps : units.values()) {
+            List<VideoItem> list = new ArrayList<>(eps.values());
+            Collections.sort(list, (a, b) -> Integer.compare(a.episode, b.episode));
+            out.addAll(list);
+        }
         return out;
+    }
+
+    private static final Pattern UNIT_NOISE = Pattern.compile(
+            "(?i)【[^】]*】" // 【台视经典】之类的频道标签
+            + "|第\\s*[0-9零〇一二两三四五六七八九十百]+\\s*[集回话話]"
+            + "|ep\\.?\\s*[0-9]+|[0-9]+"
+            + "|高清|超清|完整版|全集|精华|精华版|国语|台语|粤语|闽南语|中字|字幕|修复|重制|经典|电视剧|连续剧|大结局|片段|预告|版"
+            + "|hd|fhd|4k|1080p|720p|full|end"
+            + "|[\\p{P}\\p{S}\\s]+");
+
+    /** 单元名：把剧名、集数、画质等字拿掉，剩下的就是单元（例如“秋娘”）。 */
+    private String unitOf(String title) {
+        String t = Zh.toSimplified(title).toLowerCase();
+        for (String w : show.must) {
+            t = t.replace(Zh.toSimplified(w).toLowerCase(), " ");
+        }
+        for (String w : baseQuery().split("\\s+")) {
+            String sw = Zh.toSimplified(w).toLowerCase();
+            if (sw.length() >= 2) {
+                t = t.replace(sw, " ");
+            }
+        }
+        t = UNIT_NOISE.matcher(t).replaceAll("");
+        if (t.length() > 8) {
+            t = t.substring(0, 8);
+        }
+        return t;
     }
 
     /** 去掉 query 里的“第集”之类，拿来搜播放清单。 */
@@ -256,7 +308,8 @@ public final class VideoLister {
             if (pi.getUrl() == null || !urls.add(pi.getUrl())) {
                 continue;
             }
-            if (!containsAll(pi.getName() == null ? "" : pi.getName(), show.must)) {
+            String plName = pi.getName() == null ? "" : pi.getName();
+            if (!containsAll(plName, show.must) || excluded(plName)) {
                 continue;
             }
             PlaylistRef r = new PlaylistRef();
@@ -301,6 +354,9 @@ public final class VideoLister {
             if (applyMust && !containsAll(title, show.must)) {
                 continue;
             }
+            if (excluded(title)) {
+                continue;
+            }
             VideoItem v = new VideoItem();
             v.url = url;
             v.title = title;
@@ -310,6 +366,24 @@ public final class VideoLister {
             out.add(v);
         }
         return out;
+    }
+
+    /** 节目单的 exclude，加上连续剧 / 剧集清单的默认排除词。 */
+    private boolean excluded(String title) {
+        String t = Zh.toSimplified(title).toLowerCase();
+        for (String w : show.exclude) {
+            if (!w.isEmpty() && t.contains(Zh.toSimplified(w).toLowerCase())) {
+                return true;
+            }
+        }
+        if ("series".equals(show.type) || "playlists".equals(show.type)) {
+            for (String w : SERIES_EXCLUDE) {
+                if (t.contains(w)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean containsAll(String title, List<String> words) {
@@ -349,6 +423,7 @@ public final class VideoLister {
             Pattern.compile("(?i)\\bE[Pp]?\\.?\\s*([0-9]{1,4})\\b"),
             Pattern.compile("[\\(（【\\[]\\s*([0-9]{1,4})\\s*[\\)）】\\]]"),
             Pattern.compile("([0-9]{1,4})\\s*[集回]"),
+            Pattern.compile("[\\s\\-_]0*([0-9]{1,3})\\s*$"), // 例如 “包青天 秋娘 01”
     };
 
     static int episodeNumber(String title) {
