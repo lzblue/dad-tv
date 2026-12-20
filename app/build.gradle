@@ -75,7 +75,7 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
 
     // YouTube 解析（NewPipe 同款，不需要 Google 服务）
-    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.2'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
 
     // 播放器（与 NewPipe 相同版本）
