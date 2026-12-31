@@ -1,0 +1,32 @@
+// 在 GitHub 上跑的小程序：预先把每个节目的集数整理成 catalog.json，电视就不用现场搜索。
+plugins { id 'application' }
+
+repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+// 和 App 用同一个版本的 YouTube 解析库
+def ext = (file('../app/build.gradle').text =~ /NewPipeExtractor:(v[0-9.]+)/)[0][1]
+
+dependencies {
+    implementation "com.github.TeamNewPipe:NewPipeExtractor:$ext"
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.annotation:annotation-jvm:1.8.2'
+    implementation 'org.json:json:20240303'
+}
+
+// 直接共用 App 的搜索 / 分集逻辑，两边结果一致
+sourceSets.main.java {
+    srcDir '../app/src/main/java'
+    include 'com/bonteh/dadtv/CatalogBuilder.java', 'com/bonteh/dadtv/Config.java',
+            'com/bonteh/dadtv/yt/VideoLister.java', 'com/bonteh/dadtv/yt/Zh.java',
+            'com/bonteh/dadtv/yt/DownloaderImpl.java'
+    // App 版的 Config 用到 Android，这里用 catalog/ 里的精简版
+    exclude { it.file == file('../app/src/main/java/com/bonteh/dadtv/Config.java') }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+application { mainClass = 'com.bonteh.dadtv.CatalogBuilder' }
+run { workingDir = file('..') }

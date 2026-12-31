@@ -1,0 +1,52 @@
+name: Build catalog (预先整理节目集数)
+
+# 每天把全部节目的集数整理成 catalog.json，放在 catalog 分支；电视直接读，打开节目不用等。
+on:
+  schedule:
+    - cron: '41 19 * * *'   # 每天 03:41（新加坡时间）
+  push:
+    branches: [ main, speedup ]
+    paths:
+      - 'web/dadtv/channels.json'
+      - 'catalog/**'
+      - '.github/workflows/catalog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Get yesterday's catalog
+        run: |
+          mkdir -p /tmp/out
+          if git fetch --depth=1 origin catalog; then git show FETCH_HEAD:catalog.json > /tmp/old.json || true; fi
+          touch /tmp/old.json
+      - name: Build catalog
+        run: gradle -p catalog run --args="web/dadtv/channels.json /tmp/old.json /tmp/out/catalog.json"
+      - name: Publish to catalog branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/out && ls -la
+          git init -q -b catalog
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -q -m "catalog $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" catalog
