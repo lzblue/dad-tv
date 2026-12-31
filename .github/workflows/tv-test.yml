@@ -6,7 +6,7 @@ on:
     branches: [ speedup ]
     paths: [ 'app/**', 'test/**', '.github/workflows/tv-test.yml' ]
 permissions:
-  contents: read
+  contents: write
 jobs:
   tv:
     runs-on: ubuntu-latest
@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
       - run: curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/catalog/catalog.json" -o web/dadtv/catalog.json
-      - run: gradle :app:assembleDebug
+      - run: GITHUB_RUN_NUMBER=99999 gradle :app:assembleDebug   # 版本号调高，测试时不跳更新提示
       - name: Get SmartTube
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -30,6 +30,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - run: which convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 25
@@ -39,6 +40,12 @@ jobs:
           ram-size: 2048M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash test/tv.sh
-      - uses: actions/upload-artifact@v4
+      - name: Push screenshots to temporary branch
         if: always()
-        with: { name: shots, path: shots }
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd shots && for f in *.png; do convert "$f" -resize 960x -quality 70 "${f%.png}.jpg" && rm "$f"; done
+          tail -c 600000 logcat.txt > log.txt; rm logcat.txt
+          git init -q -b tv-shots; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm shots
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" tv-shots
