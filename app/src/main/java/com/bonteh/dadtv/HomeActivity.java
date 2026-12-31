@@ -320,7 +320,7 @@ public class HomeActivity extends Activity {
             LinearLayout box = new LinearLayout(parent.getContext());
             box.setOrientation(LinearLayout.VERTICAL);
             box.setClipChildren(false);
-            box.setLayoutParams(new RecyclerView.LayoutParams(
+            box.setLayoutParams(new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView t = new TextView(parent.getContext());
             t.setTextColor(0xFFF1F1F1);
