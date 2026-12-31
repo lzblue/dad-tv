@@ -18,7 +18,9 @@ import java.util.Set;
  */
 public class SendToSmartTubeActivity extends BaseGridActivity {
     private static final String OPENED = "sent_to_smarttube";
+    private static final long WARM_UP_MS = 12_000;
     private int lastFocus;
+    private boolean warmed;
 
     @Override
     protected int columns() {
@@ -39,7 +41,7 @@ public class SendToSmartTubeActivity extends BaseGridActivity {
             showStatus("盒子上找不到 SmartTube。");
             return;
         }
-        showStatus("按 OK 在 SmartTube 打开清单 → 在里面任何一集长按 OK →「添加播放列表至侧边栏」→ 按返回回来选下一个");
+        showStatus("按 OK 在 SmartTube 打开清单 → 在里面任何一集长按 OK →「添加播放列表至侧边栏」→ 连按返回回来选下一个");
         App.IO.execute(() -> {
             Catalog.load(getApplicationContext());
             ui.post(() -> {
@@ -87,6 +89,19 @@ public class SendToSmartTubeActivity extends BaseGridActivity {
         Set<String> opened = new HashSet<>(Config.prefs(this).getStringSet(OPENED, new HashSet<>()));
         opened.add(url);
         Config.prefs(this).edit().putStringSet(OPENED, opened).apply();
+        if (!warmed) {
+            // SmartTube 的主画面没开过时，它会显示“已添加”却没有真的存下来，所以先开主画面
+            warmed = true;
+            if (Apps.launch(this, Play.smartTube(this))) {
+                Toast.makeText(getApplicationContext(), "请等十几秒，清单会自动打开", Toast.LENGTH_LONG).show();
+                ui.postDelayed(() -> openList(url), WARM_UP_MS);
+                return;
+            }
+        }
+        openList(url);
+    }
+
+    private void openList(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     .setPackage(Play.smartTube(this))
