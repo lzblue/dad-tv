@@ -1,30 +1,27 @@
 #!/bin/bash
-# 装 App → 截图 → 用遥控器按键走一遍 → 播放
+# 装 App → 截图 → 用遥控器按键走一遍 → 内置播放 → SmartTube 播放
 mkdir -p shots
 P=com.bonteh.dadtv
-shot() { sleep "${2:-3}"; adb exec-out screencap -p > "shots/$1.png"; echo "[$1] $(adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|mFocusedActivity')"; }
-key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.5; done; }
+now() { adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity' | grep -o 'u0 [^ ]*'; }
+shot() { sleep "${2:-3}"; adb exec-out screencap -p > "shots/$1.png"; echo "[$1] $(now)"; }
+key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.6; done; }
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
 adb shell am start -W -n $P/.HomeActivity
-shot 01-home 12
-key 20; shot 02-row2
-key 22 22 22; shot 03-row2-right
-key 20; shot 04-row3
-key 20; shot 05-row4
-key 20 20; shot 06-row6
-key 4; key 20 20 20; shot 07-drama
-T0=$(date +%s%N); key 23; shot 08-episodes 1; echo "open episodes ms: $((($(date +%s%N)-T0)/1000000))"
-key 4; shot 09-back
-key 4; key 20 23; shot 10-internal-player 25
-key 4; shot 11-after-internal
-S=$(ls st/*.apk 2>/dev/null | head -1)
-if [ -n "$S" ]; then
-  adb install -r "$S"; adb shell pm list packages | grep -i -E 'smarttube|videomanager'
-  key 23; shot 12-smarttube 30; shot 13-smarttube-later 15
-  key 4; shot 14-back-from-smarttube 4; key 4; shot 15-back2 4
-fi
-adb shell am start -n $P/.HomeActivity; key 4; shot 16-home-continue 4
-adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in" | head -40
+shot 01-home 15
+key 20; shot 02-ai-row
+key 22 22; shot 03-ai-right
+key 20 20; shot 04-drama
+key 23; shot 05-episodes 2
+key 4; sleep 2; key 20; shot 06-stories
+key 20 20 20; shot 07-songs
+key 4; sleep 1; key 20 23; shot 08-internal-player 25
+key 4; shot 09-home-recent
+S=$(ls st/*.apk | head -1); adb install -r "$S"
+key 23; echo "after OK: $(now)"; shot 10-smarttube 20; shot 11-smarttube-later 25
+key 4; shot 12-back 4; echo "back: $(now)"
+key 4 4; sleep 2; adb shell am start -n $P/.HomeActivity; key 4; key 20 22 22 23
+for i in $(seq 1 22); do sleep 10; echo "t$((i*10)) $(now)"; done; shot 13-auto-next 1
+adb logcat -d | grep -E "E AndroidRuntime|ANR in" | head -40
 adb logcat -d > shots/logcat.txt
 true

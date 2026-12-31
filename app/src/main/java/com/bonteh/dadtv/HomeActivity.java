@@ -339,7 +339,7 @@ public class HomeActivity extends Activity {
             g.setRecycledViewPool(pool);
             g.setRowHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
             box.addView(g, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    card * 9 / 16 + px(92)));
+                    card * 9 / 16 + px(98)));
             TileAdapter a = new TileAdapter();
             a.setCardWidth(card);
             g.setAdapter(a);

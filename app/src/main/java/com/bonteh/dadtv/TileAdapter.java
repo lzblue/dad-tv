@@ -160,9 +160,9 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.VH> {
     /** YouTube 那种卡片：上面大图，下面片名。 */
     private void bindCard(VH h, Tile t) {
         float u = h.itemView.getResources().getDisplayMetrics().heightPixels / 540f;
-        h.name.setTextSize(TypedValue.COMPLEX_UNIT_PX, 17 * u);
+        h.name.setTextSize(TypedValue.COMPLEX_UNIT_PX, 19 * u);
         h.sub.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13 * u);
-        h.badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, 13 * u);
+        h.badge.setTextSize(TypedValue.COMPLEX_UNIT_PX, 14 * u);
         h.big.setTextSize(TypedValue.COMPLEX_UNIT_PX, 24 * u);
         h.name.setText(t.title);
         h.sub.setText(t.subtitle == null ? "" : t.subtitle);
