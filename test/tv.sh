@@ -28,14 +28,20 @@ key 22 22; key 23; shot 21-list 20; echo "list: $(now)"; texts
 # 长按卡片（adb 的 --longpress 太短，会被当成短按，所以用触摸按住 1.5 秒）
 adb shell input swipe 312 200 312 200 1500; shot 22-menu 4; texts
 if ! adb shell cat /sdcard/u.xml | grep -q 'to the sidebar'; then key 82; shot 22b-menu 4; texts; fi
-XY=$(adb shell cat /sdcard/u.xml | grep -o 'text="Add[^"]*to the sidebar"[^>]*' | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
-echo "pin at: $XY"
-if [ -n "$XY" ]; then set -- $XY; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); fi
-shot 23-pinned 3
-key 4 4; shot 24-back 3; echo "back2: $(now)"
+for i in $(seq 1 14); do
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+  F=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -A3 'focused="true"' | grep -o 'text="[^"]\{2,\}"' | head -1)
+  echo "focus: $F"
+  case "$F" in *"to the sidebar"*) key 23; break;; esac
+  key 20
+done
+sleep 0.5; shot 23-pinned 0
+key 4; sleep 2; key 4; shot 24-back 5; echo "back2: $(now)"
 adb shell am force-stop org.smarttube.stable
-adb shell monkey -p org.smarttube.stable -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; shot 25-smarttube-home 15
-key 21; shot 26-sidebar 3; key 20 20 20 20 20 20; shot 27-sidebar-down 4; texts
+adb shell monkey -p org.smarttube.stable -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 15
+key 21; key 19 19 19 19 19 19 19 19; shot 25-sidebar-top 5; texts
+key 20 20 20 20 20 20; shot 26-sidebar-mid 5
+key 20 20 20 20 20 20 20 20 20 20 20; key 19; shot 27-sidebar-low 6; texts
 adb logcat -d | grep -E "E AndroidRuntime|ANR in" | head -40
 adb logcat -d > shots/logcat.txt
 true
