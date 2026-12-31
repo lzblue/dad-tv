@@ -20,7 +20,7 @@ dependencies {
 // 直接共用 App 的搜索 / 分集逻辑，两边结果一致
 sourceSets.main.java {
     srcDir '../app/src/main/java'
-    include 'com/bonteh/dadtv/CatalogBuilder.java', 'com/bonteh/dadtv/Config.java',
+    include 'com/bonteh/dadtv/CatalogBuilder.java', 'com/bonteh/dadtv/Probe.java', 'com/bonteh/dadtv/Config.java',
             'com/bonteh/dadtv/yt/VideoLister.java', 'com/bonteh/dadtv/yt/Zh.java',
             'com/bonteh/dadtv/yt/DownloaderImpl.java'
     // App 版的 Config 用到 Android，这里用 catalog/ 里的精简版
@@ -30,3 +30,9 @@ sourceSets.main.java {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 application { mainClass = 'com.bonteh.dadtv.CatalogBuilder' }
 run { workingDir = file('..') }
+
+tasks.register('probe', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.bonteh.dadtv.Probe'
+    args 'probe.txt'
+}
