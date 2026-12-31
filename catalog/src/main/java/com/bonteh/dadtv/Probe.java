@@ -20,6 +20,22 @@ public final class Probe {
                 continue;
             }
             System.out.println("@@ " + q);
+            if (q.startsWith("v:")) { // 列影片，不列清单
+                Config.Show s = new Config.Show();
+                s.type = "search";
+                s.query = q.substring(2);
+                try {
+                    VideoLister l = new VideoLister(s);
+                    List<VideoLister.VideoItem> v = new java.util.ArrayList<>(l.loadFirst());
+                    v.addAll(l.loadMore());
+                    for (VideoLister.VideoItem i : v) {
+                        System.out.println("@  " + i.durationSec / 60 + "分 | " + i.title + " | " + i.uploader);
+                    }
+                } catch (Exception e) {
+                    System.out.println("@  ERR " + e);
+                }
+                continue;
+            }
             Config.Show s = new Config.Show();
             s.type = "search";
             s.query = q;
