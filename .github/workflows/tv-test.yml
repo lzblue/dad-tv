@@ -19,6 +19,8 @@ jobs:
         with: { gradle-version: '8.10.2' }
       - run: curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/catalog/catalog.json" -o web/dadtv/catalog.json
       - run: sed -i "s#dad-tv/main/web#dad-tv/${{ github.ref_name }}/web#" app/build.gradle   # 用这个分支的节目单
+      # 只在测试版开放，方便脚本直接打开这一页
+      - run: sed -i '/SendToSmartTubeActivity/{n;s/false/true/}' app/src/main/AndroidManifest.xml
       - run: GITHUB_RUN_NUMBER=99999 gradle :app:assembleDebug   # 版本号调高，测试时不跳更新提示
       - name: Get SmartTube
         env: { GH_TOKEN: '${{ github.token }}' }
