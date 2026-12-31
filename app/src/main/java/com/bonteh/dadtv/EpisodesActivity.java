@@ -29,6 +29,7 @@ public class EpisodesActivity extends BaseGridActivity {
     private VideoLister lister;
     private final List<VideoLister.VideoItem> items = new ArrayList<>();
     private boolean loadingMore;
+    private boolean played;
     private int lastFocus = -1;
 
     public static void start(Activity a, int catIndex, int showIndex) {
@@ -67,7 +68,7 @@ public class EpisodesActivity extends BaseGridActivity {
             }
             show = cfg.categories.get(ci).shows.get(si);
         }
-        titleView.setText(show.title);
+        titleView.setText(Catalog.cleanTitle(show.title));
         if ("playlists".equals(show.type)) {
             loadPlaylists();
             return;
@@ -78,6 +79,11 @@ public class EpisodesActivity extends BaseGridActivity {
 
     /** “playlists” 类型：先列出一部部剧（每个播放清单一格）。 */
     private void loadPlaylists() {
+        List<VideoLister.PlaylistRef> prepared = Catalog.playlists(show);
+        if (!prepared.isEmpty()) {
+            showPlaylists(prepared);
+            return;
+        }
         showStatus("正在找节目，请稍等……");
         VideoLister l = new VideoLister(show);
         App.IO.execute(() -> {
@@ -87,30 +93,37 @@ public class EpisodesActivity extends BaseGridActivity {
                     if (isFinishing()) {
                         return;
                     }
-                    List<TileAdapter.Tile> tiles = new ArrayList<>();
-                    for (VideoLister.PlaylistRef r : lists) {
-                        if (r.count >= 0 && r.count < 2) {
-                            continue;
-                        }
-                        String sub = r.count > 0 ? r.count + " 集" : "";
-                        TileAdapter.Tile t = new TileAdapter.Tile(r.title, sub, 0xFF3E2A1C,
-                                () -> startPlaylist(this, r.title, r.url));
-                        t.imageUrl = r.thumb;
-                        t.heightDp = 210;
-                        tiles.add(t);
-                    }
-                    if (tiles.isEmpty()) {
-                        showStatus("暂时找不到节目。请检查网络，或稍后再试。");
-                        return;
-                    }
-                    showStatus(null);
-                    adapter.setTiles(tiles);
-                    focusPosition(lastFocus >= 0 ? lastFocus : 0);
+                    showPlaylists(lists);
                 });
             } catch (Exception e) {
                 ui.post(() -> showStatus("载入失败（" + shortMsg(e) + "）。按返回键，稍后再试。"));
             }
         });
+    }
+
+    static TileAdapter.Tile playlistTile(Activity a, VideoLister.PlaylistRef r) {
+        String raw = r.uploader != null && !Catalog.videos(
+                Catalog.playlistShow(r.uploader, r.url), 1).isEmpty() ? r.uploader : r.title;
+        TileAdapter.Tile t = new TileAdapter.Tile(r.title, "", 0xFF333333, () -> startPlaylist(a, raw, r.url));
+        t.imageUrl = r.thumb == null ? "" : r.thumb;
+        t.badge = r.count > 0 ? r.count + " 集" : null;
+        return t;
+    }
+
+    private void showPlaylists(List<VideoLister.PlaylistRef> lists) {
+        List<TileAdapter.Tile> tiles = new ArrayList<>();
+        for (VideoLister.PlaylistRef r : lists) {
+            if (r.count < 0 || r.count >= 2) {
+                tiles.add(playlistTile(this, r));
+            }
+        }
+        if (tiles.isEmpty()) {
+            showStatus("暂时找不到节目。请检查网络，或稍后再试。");
+            return;
+        }
+        showStatus(null);
+        adapter.setTiles(tiles);
+        focusPosition(lastFocus >= 0 ? lastFocus : 0);
     }
 
     @Override
@@ -121,11 +134,20 @@ public class EpisodesActivity extends BaseGridActivity {
         }
         if (!items.isEmpty()) {
             refreshTiles(); // 更新“上次看到这里”
-            focusPosition(lastFocus >= 0 ? lastFocus : lastWatchedIndex());
+            focusPosition(played ? lastWatchedIndex() : Math.max(lastFocus, 0));
+            played = false;
         }
     }
 
     private void load() {
+        List<VideoLister.VideoItem> prepared = Catalog.videos(show);
+        if (!prepared.isEmpty()) { // 预先整理好的：立刻显示
+            items.addAll(prepared);
+            refreshTiles();
+            lastFocus = lastWatchedIndex();
+            focusPosition(lastFocus);
+            return;
+        }
         Cached c = CACHE.get(show.key());
         if (c != null && SystemClock.elapsedRealtime() - c.time < CACHE_MS) {
             lister = c.lister;
@@ -217,28 +239,20 @@ public class EpisodesActivity extends BaseGridActivity {
             VideoLister.VideoItem v = items.get(i);
             StringBuilder sub = new StringBuilder();
             if (v.url.equals(last)) {
-                sub.append("▶ 上次看到这里  ");
-            }
-            if (v.durationSec > 0) {
-                sub.append(formatDuration(v.durationSec));
+                sub.append("▶ 上次看到这里");
             }
             TileAdapter.Tile t = new TileAdapter.Tile(v.title, sub.toString(), 0xFF3E2A1C,
                     () -> play(idx));
-            t.imageUrl = v.thumb;
-            t.heightDp = 210;
+            t.imageUrl = v.thumb == null ? "" : v.thumb;
+            t.badge = v.durationSec > 0 ? formatDuration(v.durationSec) : null;
             tiles.add(t);
         }
         return tiles;
     }
 
     private void play(int index) {
-        ArrayList<String> urls = new ArrayList<>();
-        ArrayList<String> titles = new ArrayList<>();
-        for (VideoLister.VideoItem v : items) {
-            urls.add(v.url);
-            titles.add(v.title);
-        }
-        PlayerActivity.start(this, show.title, show.key(), urls, titles, index);
+        played = true;
+        Play.start(this, Catalog.cleanTitle(show.title), show.key(), items, index);
     }
 
     static String formatDuration(long sec) {

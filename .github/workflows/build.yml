@@ -7,6 +7,8 @@ on:
     paths-ignore:
       - 'web/**'
       - '**.md'
+      - 'catalog/**'
+      - '.github/workflows/catalog.yml'
   workflow_dispatch:
 
 permissions:
@@ -41,6 +43,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+
+      # 把最新整理好的集数一起装进 App，第一次打开就有内容
+      - name: Bundle catalog
+        run: curl -fsSL --retry 3 "https://raw.githubusercontent.com/${{ github.repository }}/catalog/catalog.json" -o web/dadtv/catalog.json
 
       - name: Build release APK
         env:

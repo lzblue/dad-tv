@@ -21,6 +21,7 @@ public class SettingsActivity extends Activity {
     private final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
     private EditText urlInput;
     private TextView qualityText;
+    private TextView playerText;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +67,16 @@ public class SettingsActivity extends Activity {
             saveAndRefresh();
         }));
 
-        box.addView(label("\n画质（网络慢或卡顿就选低一点）", 26, true));
+        box.addView(label("\n用哪个播放器", 26, true));
+        playerText = label("", 24, false);
+        box.addView(playerText);
+        LinearLayout players = new LinearLayout(this);
+        players.addView(button("SmartTube（建议，较快）", v -> setPlayer(true)));
+        players.addView(button("内置播放器", v -> setPlayer(false)));
+        box.addView(players);
+        updatePlayerText();
+
+        box.addView(label("\n内置播放器的画质（网络慢或卡顿就选低一点）", 26, true));
         qualityText = label("", 24, false);
         box.addView(qualityText);
         LinearLayout row = new LinearLayout(this);
@@ -114,6 +124,17 @@ public class SettingsActivity extends Activity {
         return b;
     }
 
+    private void setPlayer(boolean smart) {
+        Config.prefs(this).edit().putBoolean("use_smarttube", smart).apply();
+        updatePlayerText();
+    }
+
+    private void updatePlayerText() {
+        String pkg = Play.smartTube(this);
+        playerText.setText(pkg == null ? "目前：内置播放器（盒子上找不到 SmartTube）"
+                : Play.useSmartTube(this) ? "目前：SmartTube" : "目前：内置播放器");
+    }
+
     private void setQuality(int h) {
         Config.prefs(this).edit().putInt("max_height", h).apply();
         updateQualityText();
@@ -129,6 +150,7 @@ public class SettingsActivity extends Activity {
         Toast.makeText(this, "正在更新……", Toast.LENGTH_SHORT).show();
         App.IO.execute(() -> {
             boolean ok = Config.refreshFromNetwork(getApplicationContext());
+            Catalog.refresh(getApplicationContext());
             runOnUiThread(() -> Toast.makeText(this,
                     ok ? "节目单已更新 ✓" : "更新失败：请检查网址或网络（会继续用旧的节目单）",
                     Toast.LENGTH_LONG).show());

@@ -16,6 +16,8 @@ android {
 
         // 节目单：直接读 GitHub 上的 web/dadtv/channels.json（也可在 App 的“设置”里改）
         buildConfigField 'String', 'DEFAULT_CONFIG_URL', '"https://raw.githubusercontent.com/lzblue/dad-tv/main/web/dadtv/channels.json"'
+        // 预先整理好的集数（GitHub 每天自动更新）
+        buildConfigField 'String', 'CATALOG_URL', '"https://raw.githubusercontent.com/lzblue/dad-tv/catalog/catalog.json"'
         // 自动更新：每次编译都会在最新 Release 里附上 version.json
         buildConfigField 'String', 'UPDATE_URL', '"https://github.com/lzblue/dad-tv/releases/latest/download/version.json"'
     }
@@ -87,7 +89,7 @@ dependencies {
 
     implementation 'androidx.annotation:annotation:1.8.2'
     implementation 'androidx.core:core:1.13.1'
-    implementation 'androidx.exifinterface:exifinterface:1.3.7'
+    implementation 'androidx.leanback:leanback:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
 }

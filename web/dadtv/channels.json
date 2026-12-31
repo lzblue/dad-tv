@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "title": "爸爸的频道",
   "news_app": {
     "label": "马来西亚新闻",
@@ -10,10 +10,197 @@
   },
   "categories": [
     {
+      "name": "AI 善法短片",
+      "subtitle": "AI 佛教故事、因果故事",
+      "color": "#6A4C93",
+      "mode": "videos",
+      "shows": [
+        {
+          "type": "playlist",
+          "title": "佛心微短剧（AI）",
+          "note": "民间故事、善心善行",
+          "url": "https://www.youtube.com/playlist?list=PLLuSSVL1z90I",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "四十二品因果录（AI）",
+          "note": "禅语因果故事",
+          "url": "https://www.youtube.com/playlist?list=PLVsertjmFSIoIicf7w9kVFpkBWJcOc_x3",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1,
+          "reverse": true
+        },
+        {
+          "type": "playlist",
+          "title": "纪晓岚讲因果故事（动画）",
+          "note": "善恶有报的小故事",
+          "url": "https://www.youtube.com/playlist?list=PLuikqSTbabQh2SjwZd3YCO2IgCIIlCfMn",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "佛教智慧故事（动画）",
+          "note": "佛经里的故事",
+          "url": "https://www.youtube.com/playlist?list=PL36WYRGayMhoSoeAFWLirkmrgGxl6S6Xb",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "佛陀前世故事（本生经）",
+          "note": "佛陀过去生的故事",
+          "url": "https://www.youtube.com/playlist?list=PLi6VObs9MVe99IZj_iSljQQkdMc4e1_KD",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "search",
+          "title": "地藏菩萨故事（AI）",
+          "note": "地藏菩萨的大愿",
+          "query": "大愿地藏菩萨 原创AI影视作品 大飞Studio",
+          "must": [
+            "地藏"
+          ],
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction",
+            "骗了",
+            "揭秘",
+            "2500年"
+          ],
+          "min_minutes": 2
+        },
+        {
+          "type": "playlist",
+          "title": "佛教慈悲故事（AI）",
+          "note": "经典故事 AI 画面",
+          "url": "https://www.youtube.com/playlist?list=PLH1RbVYn_W-Y",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "search",
+          "title": "佛陀的故事（AI）",
+          "note": "佛陀的一生",
+          "query": "AI 释迦牟尼佛 故事 动画",
+          "must": [
+            "佛"
+          ],
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction",
+            "骗了",
+            "揭秘",
+            "2500年"
+          ],
+          "min_minutes": 2
+        }
+      ]
+    },
+    {
       "name": "慧律法师",
       "subtitle": "幽默开示，越听越欢喜",
       "color": "#8D5524",
       "shows": [
+        {
+          "type": "playlist",
+          "title": "慧律法师 讲笑话和故事",
+          "note": "幽默、生动",
+          "url": "https://www.youtube.com/playlist?list=PLqCUXJVAKIakk0OfOWUgjdjZ1VCYqasEc",
+          "min_minutes": 2
+        },
+        {
+          "type": "playlist",
+          "title": "慧律法师 慈悲开示精华",
+          "note": "一段一段，容易听",
+          "url": "https://www.youtube.com/playlist?list=PLVr1HO_AG7Mb8jSilOnS-9rAemizNeX4E",
+          "min_minutes": 3
+        },
         {
           "type": "search",
           "title": "慧律法师 开示精选",
@@ -24,27 +211,16 @@
           "min_minutes": 8
         },
         {
-          "type": "search",
-          "title": "慧律法师 幽默开示",
-          "query": "慧律法師 幽默 開示",
-          "must": [
-            "慧律"
-          ],
-          "min_minutes": 5
+          "type": "playlist",
+          "title": "慧律法师 讲六祖坛经",
+          "note": "国语新版，按顺序",
+          "url": "https://www.youtube.com/playlist?list=PL1b_fro5vK9PUX5zT38j6tUiV6o6Npi5E",
+          "min_minutes": 20
         },
         {
           "type": "search",
           "title": "慧律法师 讲金刚经",
           "query": "慧律法師 金剛經",
-          "must": [
-            "慧律"
-          ],
-          "min_minutes": 20
-        },
-        {
-          "type": "search",
-          "title": "慧律法师 讲六祖坛经",
-          "query": "慧律法師 六祖壇經",
           "must": [
             "慧律"
           ],
@@ -59,52 +235,135 @@
           ],
           "min_minutes": 20
         }
+      ],
+      "mode": "videos"
+    },
+    {
+      "name": "经典好剧",
+      "subtitle": "包青天、刘罗锅、白娘子、西游记……",
+      "color": "#7B1F1F",
+      "shows": [
+        {
+          "type": "playlist",
+          "title": "包青天（金超群）",
+          "note": "华视 1993，全部单元",
+          "url": "https://www.youtube.com/playlist?list=PL8MwjIpV5cFVyF8JWAAZuPeaX_4BM2J1m",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "宰相刘罗锅（李保田）",
+          "note": "正直又幽默",
+          "url": "https://www.youtube.com/playlist?list=PLjcWnAgjEX8TM22KGSqw--w8ZOg1Swc3M",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "神医喜来乐（李保田）",
+          "note": "35 集",
+          "url": "https://www.youtube.com/playlist?list=PLMGUWmBBghZwipQlnED_ibiBc6pUe-dsS",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "神医喜来乐传奇（李保田）",
+          "note": "喜来乐第二部",
+          "url": "https://www.youtube.com/playlist?list=PLvpAVnYN4lb3y7uZgv1Gym3dcGfQcqeZ8",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "新白娘子传奇（赵雅芝）",
+          "note": "台视 1992 原版",
+          "url": "https://www.youtube.com/playlist?list=PLtww_vcpAB8q05c1FiAED8d1vgjkx_JjJ",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "西游记（1986 六小龄童）",
+          "note": "央视版，40 集",
+          "url": "https://www.youtube.com/playlist?list=PLIj4BzSwQ-_sfc7l2xm1wQswAd5jqrrDS",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "天师钟馗（金超群）",
+          "note": "中视 1995",
+          "url": "https://www.youtube.com/playlist?list=PL4NcxDS6A-sItP7KSmSbG8eQnPaUhCXgs",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "聊斋（1986）",
+          "note": "善恶因果的故事",
+          "url": "https://www.youtube.com/playlist?list=PLjcWnAgjEX8SMVW0kfawyREUabbmS7DBS",
+          "min_minutes": 15
+        }
       ]
     },
     {
-      "name": "其他法师开示",
-      "subtitle": "星云、圣严、证严、海涛",
-      "color": "#6D4C41",
+      "name": "善法故事",
+      "subtitle": "观世音、高僧传、大爱剧场",
+      "color": "#2E5E4E",
       "shows": [
         {
+          "type": "playlist",
+          "title": "观世音（华视）",
+          "note": "观音菩萨的故事",
+          "url": "https://www.youtube.com/playlist?list=PL8MwjIpV5cFXb9H48qJebTjCUnTlqcMNG",
+          "min_minutes": 15
+        },
+        {
+          "type": "playlist",
+          "title": "六祖惠能（高僧传）",
+          "note": "禅宗六祖的一生",
+          "url": "https://www.youtube.com/playlist?list=PLYfJOvcvKb2S6Y952TAnYteltgLAjOMuO",
+          "min_minutes": 15
+        },
+        {
           "type": "search",
-          "title": "星云大师《星云说喻》",
-          "note": "小故事讲大道理",
-          "query": "星雲說喻",
+          "title": "了凡四训",
+          "note": "改命的真实故事",
+          "query": "了凡四訓 完整版",
           "must": [
-            "星云"
+            "了凡"
+          ],
+          "min_minutes": 20
+        },
+        {
+          "type": "search",
+          "title": "人间菩提",
+          "note": "证严上人 短开示",
+          "query": "人間菩提 證嚴上人",
+          "must": [
+            "人间菩提"
           ],
           "min_minutes": 3
         },
         {
-          "type": "search",
-          "title": "圣严法师《大法鼓》",
-          "note": "生活问题，平实解答",
-          "query": "聖嚴法師 大法鼓",
-          "must": [
-            "大法鼓"
+          "type": "playlists",
+          "title": "大爱剧场",
+          "note": "一部一部剧，点进去看全集",
+          "query": "大愛劇場 全集",
+          "must": [],
+          "min_minutes": 20,
+          "queries": [
+            "大愛劇場 全集",
+            "大愛長情劇展 全集",
+            "大愛 電視劇 慈濟 真實故事 全集"
           ],
-          "min_minutes": 5
+          "uploader": "大愛"
         },
         {
-          "type": "search",
-          "title": "证严上人《静思晨语》",
-          "note": "慈济 每日开示",
-          "query": "靜思晨語",
+          "type": "playlists",
+          "title": "高僧传（大爱歌仔戏）",
+          "note": "每位高僧一个故事",
+          "query": "大愛 高僧傳",
           "must": [
-            "静思晨语"
+            "高僧传"
           ],
-          "min_minutes": 10
-        },
-        {
-          "type": "search",
-          "title": "海涛法师 开示",
-          "note": "生动有趣",
-          "query": "海濤法師 開示",
-          "must": [
-            "海涛"
-          ],
-          "min_minutes": 8
+          "min_minutes": 15,
+          "uploader": "大愛"
         }
       ]
     },
@@ -471,158 +730,8 @@
           ],
           "min_minutes": 3
         }
-      ]
-    },
-    {
-      "name": "善法故事",
-      "subtitle": "真人真事、因果、高僧传",
-      "color": "#2E5E4E",
-      "shows": [
-        {
-          "type": "playlists",
-          "title": "大爱剧场",
-          "note": "一部一部剧，点进去看全集",
-          "query": "大愛劇場",
-          "must": [
-            "大爱"
-          ],
-          "min_minutes": 20
-        },
-        {
-          "type": "search",
-          "title": "了凡四训",
-          "note": "改命的真实故事",
-          "query": "了凡四訓 完整版",
-          "must": [
-            "了凡"
-          ],
-          "min_minutes": 20
-        },
-        {
-          "type": "search",
-          "title": "人间菩提",
-          "note": "证严上人 短开示",
-          "query": "人間菩提 證嚴上人",
-          "must": [
-            "人间菩提"
-          ],
-          "min_minutes": 3
-        },
-        {
-          "type": "playlists",
-          "title": "高僧传（大爱歌仔戏）",
-          "note": "每位高僧一个故事",
-          "query": "大愛 高僧傳",
-          "must": [
-            "高僧传"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "六祖慧能传",
-          "note": "禅宗六祖的一生，按集数排好",
-          "query": "六祖慧能傳 第集",
-          "must": [
-            "慧能"
-          ],
-          "min_minutes": 15
-        }
-      ]
-    },
-    {
-      "name": "经典好剧",
-      "subtitle": "包青天、刘罗锅、白娘子、聊斋……",
-      "color": "#7B1F1F",
-      "shows": [
-        {
-          "type": "series",
-          "title": "包青天（1993 金超群）",
-          "note": "按集数排好",
-          "query": "包青天 1993 金超群 第集",
-          "must": [
-            "包青天"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "七侠五义",
-          "note": "包公身边的侠客，按集数排好",
-          "query": "七俠五義 電視劇 第集",
-          "must": [
-            "五义"
-          ],
-          "min_minutes": 15,
-          "exclude": [
-            "单田芳",
-            "田连元",
-            "袁阔成",
-            "评书",
-            "相声"
-          ]
-        },
-        {
-          "type": "series",
-          "title": "宰相刘罗锅（李保田）",
-          "note": "正直又幽默，按集数排好",
-          "query": "宰相劉羅鍋 李保田 第集",
-          "must": [
-            "宰相"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "新白娘子传奇（1992 赵雅芝）",
-          "note": "按集数排好",
-          "query": "新白娘子傳奇 趙雅芝 第集",
-          "must": [
-            "白娘子"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "天师钟馗（1994 金超群）",
-          "note": "按集数排好",
-          "query": "天師鍾馗 金超群 第集",
-          "must": [
-            "钟馗"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "search",
-          "title": "聊斋",
-          "note": "各版本都有，挑喜欢的看",
-          "query": "聊齋 電視劇 完整版",
-          "must": [
-            "聊斋"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "神医喜来乐（李保田）",
-          "note": "按集数排好",
-          "query": "神醫喜來樂 第集",
-          "must": [
-            "喜来乐"
-          ],
-          "min_minutes": 15
-        },
-        {
-          "type": "series",
-          "title": "西游记（1986）",
-          "note": "按集数排好",
-          "query": "西遊記 1986 六小齡童 第集",
-          "must": [
-            "西游记"
-          ],
-          "min_minutes": 15
-        }
-      ]
+      ],
+      "mode": "songs"
     },
     {
       "name": "怀旧金曲",
@@ -1265,7 +1374,8 @@
           ],
           "min_minutes": 2
         }
-      ]
+      ],
+      "mode": "songs"
     },
     {
       "name": "民歌小调",
@@ -1674,7 +1784,8 @@
           ],
           "min_minutes": 2
         }
-      ]
+      ],
+      "mode": "songs"
     },
     {
       "name": "台语老歌",
@@ -1969,7 +2080,8 @@
           ],
           "min_minutes": 2
         }
-      ]
+      ],
+      "mode": "songs"
     }
   ]
 }

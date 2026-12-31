@@ -19,7 +19,7 @@ public class ShowsActivity extends BaseGridActivity {
 
     @Override
     protected int columns() {
-        return 3;
+        return 4;
     }
 
     @Override
@@ -39,11 +39,7 @@ public class ShowsActivity extends BaseGridActivity {
         for (int i = 0; i < cat.shows.size(); i++) {
             final int si = i;
             Config.Show s = cat.shows.get(i);
-            String sub = s.note;
-            if (Progress.getLastEpisode(this, s.key()) != null) {
-                sub = "看过 · 会接着上次";
-            }
-            tiles.add(new TileAdapter.Tile(s.title, sub, shade(cat.color, i),
+            tiles.add(showTile(this, s, shade(cat.color, i),
                     () -> EpisodesActivity.start(this, catIndex, si)));
         }
         adapter.setTiles(tiles);
@@ -54,6 +50,24 @@ public class ShowsActivity extends BaseGridActivity {
     protected void onResume() {
         super.onResume();
         focusPosition(lastFocus);
+    }
+
+    /** 一个节目的卡片：用第一集（或上次看到那集）的图。 */
+    static TileAdapter.Tile showTile(Activity a, Config.Show s, int color, Runnable open) {
+        String last = Progress.getLastEpisode(a, s.key());
+        TileAdapter.Tile t = new TileAdapter.Tile(s.title, last != null ? "会接着上次看" : s.note, color, open);
+        List<com.bonteh.dadtv.yt.VideoLister.VideoItem> v = Catalog.videos(s, 1);
+        if (!v.isEmpty()) {
+            t.imageUrl = v.get(0).thumb;
+            t.badge = Catalog.count(s) + " 集";
+        } else if ("playlists".equals(s.type)) {
+            List<com.bonteh.dadtv.yt.VideoLister.PlaylistRef> p = Catalog.playlists(s);
+            t.imageUrl = p.isEmpty() ? "" : p.get(0).thumb;
+            t.badge = p.isEmpty() ? null : p.size() + " 部";
+        } else {
+            t.imageUrl = "";
+        }
+        return t;
     }
 
     /** 同一分类的方块，颜色稍微深浅不同，比较好分辨。 */

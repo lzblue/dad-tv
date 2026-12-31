@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.bonteh.dadtv.yt.StreamResolver;
 import com.google.android.exoplayer2.C;
+import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
@@ -92,6 +93,8 @@ public class PlayerActivity extends Activity {
         }
 
         player = new ExoPlayer.Builder(this)
+                .setLoadControl(new DefaultLoadControl.Builder()
+                        .setBufferDurationsMs(20_000, 60_000, 1_000, 3_000).build()) // 缓冲 1 秒就开播
                 .setSeekBackIncrementMs(10_000)
                 .setSeekForwardIncrementMs(30_000)
                 .build();

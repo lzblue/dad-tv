@@ -46,6 +46,8 @@ public final class Config {
         public String name;
         public String subtitle;
         public int color;
+        /** 首页这一排怎么显示：shows（节目）、videos（直接列影片）、songs（每首歌一格，连续播） */
+        public String mode = "shows";
         public List<Show> shows = new ArrayList<>();
     }
 
@@ -148,6 +150,7 @@ public final class Config {
                 Category cat = new Category();
                 cat.name = jc.optString("name");
                 cat.subtitle = jc.optString("subtitle", "");
+                cat.mode = jc.optString("mode", "shows");
                 cat.color = parseColor(jc.optString("color", "#8D5524"));
                 JSONArray items = jc.optJSONArray("shows");
                 if (items != null) {
