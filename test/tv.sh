@@ -25,11 +25,10 @@ key 4 4; sleep 2; echo "back: $(now)"; shot 12-back 2
 texts() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\{2,\}"' | head -40 | tr '\n' ' '; echo; }
 adb shell am start -W -n $P/.SendToSmartTubeActivity; shot 20-send 5
 key 22 22; key 23; shot 21-list 20; echo "list: $(now)"; texts
-# 真的按住 1.5 秒（adb 的 --longpress 太短，会被当成短按）
-adb emu event send EV_KEY:KEY_ENTER:1; sleep 1.5; adb emu event send EV_KEY:KEY_ENTER:0
-shot 22-menu 4; texts
-if ! adb shell cat /sdcard/u.xml | grep -q 'playlist to the sidebar'; then key 4; sleep 2; echo "menu key: $(now)"; key 82; shot 22b-menu 4; texts; fi
-XY=$(adb shell cat /sdcard/u.xml | grep -o 'text="Add playlist to the sidebar"[^>]*' | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
+# 长按卡片（adb 的 --longpress 太短，会被当成短按，所以用触摸按住 1.5 秒）
+adb shell input swipe 312 200 312 200 1500; shot 22-menu 4; texts
+if ! adb shell cat /sdcard/u.xml | grep -q 'to the sidebar'; then key 82; shot 22b-menu 4; texts; fi
+XY=$(adb shell cat /sdcard/u.xml | grep -o 'text="Add[^"]*to the sidebar"[^>]*' | grep -o 'bounds="[^"]*"' | grep -o '[0-9]*' | tr '\n' ' ')
 echo "pin at: $XY"
 if [ -n "$XY" ]; then set -- $XY; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); fi
 shot 23-pinned 3
