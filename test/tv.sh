@@ -17,11 +17,10 @@ key 4; sleep 2; key 20; shot 06-stories
 key 20 20 20; shot 07-songs
 key 4; sleep 1; key 20 23; shot 08-internal-player 25
 key 4; shot 09-home-recent
+key 20 20 20 20 20 20 20 20 20 20; shot 09b-bottom; key 23; shot 09c-apps; key 4 4; sleep 1; key 20
 S=$(ls st/*.apk | head -1); adb install -r "$S"
 key 23; echo "after OK: $(now)"; shot 10-smarttube 20; shot 11-smarttube-later 25
-key 4; shot 12-back 4; echo "back: $(now)"
-key 4; key 20 20 20 20 20 20 20 20 20 20; shot 13-bottom
-key 23; shot 14-apps
+key 4 4; sleep 2; echo "back: $(now)"; shot 12-back 2
 adb logcat -d | grep -E "E AndroidRuntime|ANR in" | head -40
 adb logcat -d > shots/logcat.txt
 true
