@@ -10,6 +10,173 @@
   },
   "categories": [
     {
+      "name": "AI 善法短片",
+      "subtitle": "AI 佛教故事、因果故事",
+      "color": "#6A4C93",
+      "mode": "videos",
+      "shows": [
+        {
+          "type": "playlist",
+          "title": "佛心微短剧（AI）",
+          "note": "民间故事、善心善行",
+          "url": "https://www.youtube.com/playlist?list=PLLuSSVL1z90I",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "四十二品因果录（AI）",
+          "note": "禅语因果故事",
+          "url": "https://www.youtube.com/playlist?list=PLVsertjmFSIoIicf7w9kVFpkBWJcOc_x3",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1,
+          "reverse": true
+        },
+        {
+          "type": "playlist",
+          "title": "纪晓岚讲因果故事（动画）",
+          "note": "善恶有报的小故事",
+          "url": "https://www.youtube.com/playlist?list=PLuikqSTbabQh2SjwZd3YCO2IgCIIlCfMn",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "佛教智慧故事（动画）",
+          "note": "佛经里的故事",
+          "url": "https://www.youtube.com/playlist?list=PL36WYRGayMhoSoeAFWLirkmrgGxl6S6Xb",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "playlist",
+          "title": "佛陀前世故事（本生经）",
+          "note": "佛陀过去生的故事",
+          "url": "https://www.youtube.com/playlist?list=PLi6VObs9MVe99IZj_iSljQQkdMc4e1_KD",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "search",
+          "title": "地藏菩萨故事（AI）",
+          "note": "地藏菩萨的大愿",
+          "query": "大愿地藏菩萨 原创AI影视作品 大飞Studio",
+          "must": [
+            "地藏"
+          ],
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 2
+        },
+        {
+          "type": "playlist",
+          "title": "佛教慈悲故事（AI）",
+          "note": "经典故事 AI 画面",
+          "url": "https://www.youtube.com/playlist?list=PLH1RbVYn_W-Y",
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 1
+        },
+        {
+          "type": "search",
+          "title": "佛陀的故事（AI）",
+          "note": "佛陀的一生",
+          "query": "AI 释迦牟尼佛 故事 动画",
+          "must": [
+            "佛"
+          ],
+          "exclude": [
+            "野佛",
+            "惊悚",
+            "恐怖",
+            "邪",
+            "诡",
+            "鬼",
+            "解说",
+            "婆家",
+            "离婚",
+            "reaction"
+          ],
+          "min_minutes": 2
+        }
+      ]
+    },
+    {
       "name": "慧律法师",
       "subtitle": "幽默开示，越听越欢喜",
       "color": "#8D5524",

@@ -27,17 +27,20 @@ public abstract class BaseGridActivity extends Activity {
     private final Runnable clockTick = new Runnable() {
         @Override
         public void run() {
-            String[] week = {"日", "一", "二", "三", "四", "五", "六"};
-            Date now = new Date();
-            @SuppressWarnings("deprecation")
-            int dow = now.getDay();
-            String text = new SimpleDateFormat("M月d日", Locale.CHINA).format(now)
-                    + "  星期" + week[dow] + "   "
-                    + new SimpleDateFormat("HH:mm", Locale.CHINA).format(now);
-            clockView.setText(text);
+            clockView.setText(clockText());
             ui.postDelayed(this, 20_000);
         }
     };
+
+    static String clockText() {
+        String[] week = {"日", "一", "二", "三", "四", "五", "六"};
+        Date now = new Date();
+        @SuppressWarnings("deprecation")
+        int dow = now.getDay();
+        return new SimpleDateFormat("M月d日", Locale.CHINA).format(now)
+                + "  星期" + week[dow] + "   "
+                + new SimpleDateFormat("HH:mm", Locale.CHINA).format(now);
+    }
 
     protected abstract int columns();
 

@@ -21,5 +21,6 @@ public class App extends Application {
         NewPipe.init(DownloaderImpl.getInstance(),
                 new Localization("zh", "TW"),
                 new ContentCountry("MY"));
+        IO.execute(() -> Catalog.load(this)); // 先读好，打开节目时就不用等
     }
 }

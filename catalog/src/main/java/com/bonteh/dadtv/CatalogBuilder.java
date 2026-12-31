@@ -50,7 +50,7 @@ public final class CatalogBuilder {
                 if ("playlists".equals(s.type)) {
                     playlists(s, js, lists, shows);
                 } else {
-                    put(shows, s);
+                    put(shows, s, js.optBoolean("reverse"));
                 }
             }
         }
@@ -106,11 +106,11 @@ public final class CatalogBuilder {
             p.url = use.getJSONArray(i).getString(0);
             p.title = use.getJSONArray(i).getString(1);
             p.query = p.title;
-            put(shows, p);
+            put(shows, p, false);
         }
     }
 
-    private static void put(JSONObject shows, Config.Show s) throws Exception {
+    private static void put(JSONObject shows, Config.Show s, boolean reverse) throws Exception {
         JSONArray arr = new JSONArray();
         for (int t = 0; t < 3 && arr.length() == 0; t++) {
             try {
@@ -119,6 +119,9 @@ public final class CatalogBuilder {
                 boolean whole = "playlist".equals(s.type);
                 for (int p = 1; p < (whole ? 20 : 6) && l.hasMore() && (whole || v.size() < SEARCH_TARGET); p++) {
                     v.addAll(l.loadMore());
+                }
+                if (reverse) { // 清单是从最后一集排起的
+                    java.util.Collections.reverse(v);
                 }
                 for (VideoLister.VideoItem it : v) {
                     int k = it.url.indexOf("v=");

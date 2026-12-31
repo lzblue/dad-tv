@@ -7,6 +7,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /** 记住：每部影片看到哪里、每个节目看到第几集、最后在看什么。 */
 public final class Progress {
@@ -41,9 +42,16 @@ public final class Progress {
         return p(c).getString("last|" + showKey, null);
     }
 
-    /** “继续观看” 用：把整份播放清单存下来。 */
+    private static final int MAX_RECENTS = 6;
+
     public static void saveNowWatching(Context c, String showTitle, String showKey,
                                        ArrayList<String> urls, ArrayList<String> titles, int index) {
+        saveNowWatching(c, showTitle, showKey, urls, titles, null, index);
+    }
+
+    /** “继续看” 用：把播放清单存下来，最近看的 6 个节目各存一份。 */
+    public static void saveNowWatching(Context c, String showTitle, String showKey, ArrayList<String> urls,
+                                       ArrayList<String> titles, ArrayList<Integer> secs, int index) {
         try {
             JSONObject o = new JSONObject();
             o.put("show", showTitle);
@@ -51,7 +59,18 @@ public final class Progress {
             o.put("index", index);
             o.put("urls", new JSONArray(urls));
             o.put("titles", new JSONArray(titles));
-            p(c).edit().putString("now", o.toString()).apply();
+            if (secs != null) {
+                o.put("secs", new JSONArray(secs));
+            }
+            List<String> order = order(c);
+            order.remove(showKey);
+            order.add(0, showKey);
+            SharedPreferences.Editor e = p(c).edit();
+            while (order.size() > MAX_RECENTS) {
+                e.remove("now|" + order.remove(order.size() - 1));
+            }
+            e.putString("now|" + showKey, o.toString());
+            e.putString("recents", new JSONArray(order).toString()).apply();
         } catch (Exception ignored) {
             // 不影响播放
         }
@@ -63,10 +82,40 @@ public final class Progress {
         public int index;
         public ArrayList<String> urls = new ArrayList<>();
         public ArrayList<String> titles = new ArrayList<>();
+        public ArrayList<Integer> secs;
     }
 
-    public static NowWatching getNowWatching(Context c) {
-        String s = p(c).getString("now", null);
+    private static List<String> order(Context c) {
+        List<String> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(p(c).getString("recents", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                out.add(a.getString(i));
+            }
+        } catch (Exception ignored) {
+            // 当作没有记录
+        }
+        return out;
+    }
+
+    public static List<NowWatching> getRecents(Context c) {
+        List<NowWatching> out = new ArrayList<>();
+        for (String key : order(c)) {
+            NowWatching n = parse(p(c).getString("now|" + key, null));
+            if (n != null) {
+                out.add(n);
+            }
+        }
+        if (out.isEmpty()) { // 旧版只存一个
+            NowWatching n = parse(p(c).getString("now", null));
+            if (n != null) {
+                out.add(n);
+            }
+        }
+        return out;
+    }
+
+    private static NowWatching parse(String s) {
         if (s == null) {
             return null;
         }
@@ -78,11 +127,18 @@ public final class Progress {
             n.index = o.optInt("index");
             JSONArray u = o.getJSONArray("urls");
             JSONArray t = o.getJSONArray("titles");
+            JSONArray d = o.optJSONArray("secs");
             for (int i = 0; i < u.length(); i++) {
                 n.urls.add(u.getString(i));
                 n.titles.add(t.optString(i, ""));
             }
-            return n.urls.isEmpty() ? null : n;
+            if (d != null) {
+                n.secs = new ArrayList<>();
+                for (int i = 0; i < d.length(); i++) {
+                    n.secs.add(d.optInt(i));
+                }
+            }
+            return n.index < n.urls.size() ? n : null;
         } catch (Exception e) {
             return null;
         }
