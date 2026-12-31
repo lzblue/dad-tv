@@ -70,6 +70,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize" />
 
         <activity
+            android:name=".SendToSmartTubeActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
             android:name=".SmartTubePlayActivity"
             android:exported="false"
             android:screenOrientation="landscape"

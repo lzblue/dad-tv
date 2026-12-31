@@ -21,6 +21,18 @@ key 20 20 20 20 20 20 20 20 20 20; shot 09b-bottom; key 23; shot 09c-apps; key 4
 S=$(ls st/*.apk | head -1); adb install -r "$S"
 key 23; echo "after OK: $(now)"; shot 10-smarttube 20; shot 11-smarttube-later 25
 key 4 4; sleep 2; echo "back: $(now)"; shot 12-back 2
+# 送到 SmartTube：打开清单 → 长按 → 加到侧边栏
+texts() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\{2,\}"' | head -40 | tr '\n' ' '; echo; }
+adb shell am start -W -n $P/.SendToSmartTubeActivity; shot 20-send 5
+key 22 22; key 23; shot 21-list 20; echo "list: $(now)"; texts
+adb shell input keyevent --longpress 23; shot 22-menu 4; texts
+XY=$(adb shell cat /sdcard/u.xml | grep -o 'text="Add playlist to the sidebar"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | grep -o '[0-9]*' | tail -4 | tr '\n' ' ')
+echo "pin at: $XY"
+if [ -n "$XY" ]; then set -- $XY; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); fi
+shot 23-pinned 3
+key 4; key 4; shot 24-back 3; echo "back2: $(now)"
+adb shell monkey -p org.smarttube.stable -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 12; key 21; shot 25-sidebar 3; texts
+key 19 19; shot 26-sidebar-up 4; texts
 adb logcat -d | grep -E "E AndroidRuntime|ANR in" | head -40
 adb logcat -d > shots/logcat.txt
 true

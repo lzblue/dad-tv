@@ -76,6 +76,11 @@ public class SettingsActivity extends Activity {
         box.addView(players);
         updatePlayerText();
 
+        box.addView(label("\nSmartTube 的侧边栏", 26, true));
+        box.addView(label("把我们的播放清单加进去，直接打开 SmartTube 也看得到。", 22, false));
+        box.addView(button("送到 SmartTube", v ->
+                startActivity(new Intent(this, SendToSmartTubeActivity.class))));
+
         box.addView(label("\n内置播放器的画质（网络慢或卡顿就选低一点）", 26, true));
         qualityText = label("", 24, false);
         box.addView(qualityText);
