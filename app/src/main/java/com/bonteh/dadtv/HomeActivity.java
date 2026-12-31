@@ -164,12 +164,13 @@ public class HomeActivity extends Activity {
                 rows.add(r);
             }
         }
+        rows.add(bottomRow());
         adapter.notifyDataSetChanged();
         rowsView.setSelectedPosition(Math.min(at, rows.size() - 1));
         rowsView.requestFocus();
     }
 
-    /** 第一排：继续看 + 新闻 + 全部应用，都在最顺手的地方。 */
+    /** 第一排：继续看 + 新闻。 */
     private Row topRow() {
         Row r = new Row();
         List<Progress.NowWatching> recents = Progress.getRecents(this);
@@ -184,8 +185,16 @@ public class HomeActivity extends Activity {
         TileAdapter.Tile news = new TileAdapter.Tile(Config.get(this).newsLabel, "", 0xFF1565C0, this::openNews);
         news.onLongClick = () -> AppsActivity.startPicker(this);
         r.tiles.add(news);
-        r.tiles.add(new TileAdapter.Tile("全部应用", "", 0xFF455A64,
-                () -> startActivity(new Intent(this, AppsActivity.class))));
+        return r;
+    }
+
+    /** 最底下一排：其他应用和设置，不常用，所以放最后、颜色也淡。 */
+    private Row bottomRow() {
+        Row r = new Row();
+        r.title = " ";
+        TileAdapter.Tile t = new TileAdapter.Tile("", "其他应用、设置", 0xFF181818,
+                () -> startActivity(new Intent(this, AppsActivity.class)));
+        r.tiles.add(t);
         return r;
     }
 

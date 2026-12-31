@@ -127,7 +127,7 @@ public final class CatalogBuilder {
                     int k = it.url.indexOf("v=");
                     if (k > 0) {
                         String id = it.url.substring(k + 2).split("&")[0];
-                        arr.put(new JSONArray().put(id).put(it.title).put(it.durationSec));
+                        arr.put(new JSONArray().put(id).put(clean(it.title)).put(it.durationSec));
                     }
                 }
             } catch (Exception e) {
@@ -140,6 +140,16 @@ public final class CatalogBuilder {
             shows.put(s.key(), use);
         }
         Thread.sleep(300);
+    }
+
+    /** “#佛心佛語 #AI佛心微短劇 #白龍君報恩 #善有善報” → “白龍君報恩 善有善報” */
+    private static String clean(String t) {
+        if (!t.contains("#")) {
+            return t;
+        }
+        String s = t.replaceAll("#(佛心佛語|AI佛心微短劇|佛心AI微短劇|中國民間故事|佛心系列|FOXIN|感恩南無\\S*)\\s*", "")
+                .replace("#", " ").replaceAll("\\s+", " ").trim();
+        return s.isEmpty() ? t : s;
     }
 
     private static JSONArray choose(String name, JSONArray now, JSONArray before) {

@@ -20,8 +20,8 @@ key 4; shot 09-home-recent
 S=$(ls st/*.apk | head -1); adb install -r "$S"
 key 23; echo "after OK: $(now)"; shot 10-smarttube 20; shot 11-smarttube-later 25
 key 4; shot 12-back 4; echo "back: $(now)"
-key 4 4; sleep 2; adb shell am start -n $P/.HomeActivity; key 4; key 20 22 22 23
-for i in $(seq 1 22); do sleep 10; echo "t$((i*10)) $(now)"; done; shot 13-auto-next 1
+key 4; key 20 20 20 20 20 20 20 20 20 20; shot 13-bottom
+key 23; shot 14-apps
 adb logcat -d | grep -E "E AndroidRuntime|ANR in" | head -40
 adb logcat -d > shots/logcat.txt
 true
