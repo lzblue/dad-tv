@@ -45,9 +45,10 @@ public final class CatalogBuilder {
         for (int i = 0; i < cats.length(); i++) {
             JSONArray items = cats.getJSONObject(i).getJSONArray("shows");
             for (int j = 0; j < items.length(); j++) {
-                Config.Show s = show(items.getJSONObject(j));
+                JSONObject js = items.getJSONObject(j);
+                Config.Show s = show(js);
                 if ("playlists".equals(s.type)) {
-                    playlists(s, lists, shows);
+                    playlists(s, js, lists, shows);
                 } else {
                     put(shows, s);
                 }
@@ -64,19 +65,34 @@ public final class CatalogBuilder {
         }
     }
 
-    private static void playlists(Config.Show s, JSONObject lists, JSONObject shows) throws Exception {
+    /** queries：多个搜索字合在一起；uploader：上传者名字要含这些字（只要官方频道）。 */
+    private static void playlists(Config.Show s, JSONObject js, JSONObject lists, JSONObject shows)
+            throws Exception {
+        List<String> queries = new ArrayList<>();
+        add(queries, js.optJSONArray("queries"));
+        if (queries.isEmpty()) {
+            queries.add(s.query);
+        }
+        String uploader = js.optString("uploader", "");
+        java.util.Set<String> seen = new java.util.HashSet<>();
         JSONArray arr = new JSONArray();
-        for (int t = 0; t < 3 && arr.length() == 0; t++) {
-            try {
-                for (VideoLister.PlaylistRef r : new VideoLister(s).searchPlaylists(s.query, 3)) {
-                    if ((r.count >= 0 && r.count < 2) || arr.length() >= MAX_LISTS) {
-                        continue;
+        for (String q : queries) {
+            for (int t = 0; t < 3; t++) {
+                try {
+                    for (VideoLister.PlaylistRef r : new VideoLister(s).searchPlaylists(q, 3)) {
+                        // 太大的是“全部影片”大杂烩，不是一部剧
+                        if (r.count < 5 || r.count > 300 || arr.length() >= MAX_LISTS
+                                || r.uploader == null || !r.uploader.contains(uploader) || !seen.add(r.url)) {
+                            continue;
+                        }
+                        arr.put(new JSONArray().put(r.url).put(r.title).put(r.count)
+                                .put(r.thumb == null ? "" : r.thumb));
                     }
-                    arr.put(new JSONArray().put(r.url).put(r.title).put(r.count).put(r.thumb == null ? "" : r.thumb));
+                    break;
+                } catch (Exception e) {
+                    log(s.title, e);
+                    Thread.sleep(3000L * (t + 1));
                 }
-            } catch (Exception e) {
-                log(s.title, e);
-                Thread.sleep(3000L * (t + 1));
             }
         }
         JSONArray use = choose(s.title, arr, oldLists.optJSONArray(s.key()));
